@@ -6,6 +6,8 @@ import { GoogleCalendarProvider } from "./calendars/google-calendar";
 import { MicrosoftCalendarProvider } from "./calendars/microsoft-calendar";
 import { GoogleMeetProvider } from "./conferencing/google-meet";
 import { ZoomProvider } from "./conferencing/zoom";
+import { GooglePeopleProvider } from "./contact/google-people";
+import { ContactProvider } from "./contact/interfaces";
 import type {
   CalendarProvider,
   ConferencingProvider,
@@ -28,11 +30,15 @@ const supportedConferencingProviders = {
   zoom: ZoomProvider,
 } as const;
 
-const CALENDAR_PROVIDERS = ["google", "microsoft"];
-const TASK_PROVIDERS = ["google"];
+const supportedContactProviders = {
+  google: GooglePeopleProvider,
+} as const;
+
+const CALENDAR_PROVIDERS = Object.keys(supportedCalendarProviders);
+const TASK_PROVIDERS = Object.keys(supportedTaskProviders);
 
 function accountToProvider<
-  TProvider extends CalendarProvider | TaskProvider,
+  TProvider extends CalendarProvider | TaskProvider | ContactProvider,
   TProviderMap extends Record<
     string,
     new (config: ProviderConfig) => TProvider
@@ -73,19 +79,18 @@ function accountToProvider<
 export function getCalendarProvider(
   activeAccount: typeof account.$inferSelect,
 ): CalendarProvider {
-  return accountToProvider(
-    activeAccount,
-    supportedCalendarProviders,
-  ) as CalendarProvider;
+  return accountToProvider(activeAccount, supportedCalendarProviders);
 }
 
 export function getTaskProvider(
   activeAccount: typeof account.$inferSelect,
 ): TaskProvider {
-  return accountToProvider(
-    activeAccount,
-    supportedTaskProviders,
-  ) as TaskProvider;
+  return accountToProvider(activeAccount, supportedTaskProviders);
+}
+export function getContactProvider(
+  activeAccount: typeof account.$inferSelect,
+): ContactProvider {
+  return accountToProvider(activeAccount, supportedContactProviders);
 }
 
 export function accountToConferencingProvider(
